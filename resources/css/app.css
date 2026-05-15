@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    body {
+        @apply bg-slate-50 text-slate-900 antialiased;
+        background-image:
+            radial-gradient(circle at top left, rgba(124, 58, 237, 0.08), transparent 22rem),
+            radial-gradient(circle at top right, rgba(37, 99, 235, 0.06), transparent 18rem),
+            linear-gradient(180deg, #f8fbff 0%, #f8fafc 45%, #f1f5f9 100%);
+    }
+
+    ::selection {
+        @apply bg-primary-600 text-white;
+    }
+}
+
+@layer components {
+    .surface-card {
+        @apply rounded-3xl border border-slate-200/70 bg-white/90 shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)] backdrop-blur;
+    }
+
+    .surface-muted {
+        @apply rounded-2xl border border-slate-200 bg-slate-50/80;
+    }
+
+    .section-shell {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+}
