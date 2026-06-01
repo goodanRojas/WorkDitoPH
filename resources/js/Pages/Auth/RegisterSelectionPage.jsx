@@ -19,12 +19,7 @@ const options = [
         description: 'Post jobs, review applicants, and grow your hiring presence with verified company tools.',
         icon: Building2,
     },
-    {
-        title: 'Training Provider',
-        value: 'training_provider',
-        description: 'List programs, support certification records, and connect learners to jobs.',
-        icon: GraduationCap,
-    },
+   
 ];
 
 export default function RegisterSelectionPage() {

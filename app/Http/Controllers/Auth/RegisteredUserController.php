@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Support\AuthRedirector;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +13,8 @@ use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\User;
+use App\Models\ApplicantProfile;
 
 class RegisteredUserController extends Controller
 {
@@ -40,22 +41,32 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
-            'role' => 'required|in:'.implode(',', [
+            'email' => 'required|string|lowercase|email|max:255|unique:' . User::class,
+            'role' => 'required|in:' . implode(',', [
                 User::ROLE_APPLICANT,
                 User::ROLE_EMPLOYER,
                 User::ROLE_TRAINING_PROVIDER,
             ]),
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
-
+        $fullname = $request->name;
         $user = User::create([
-            'name' => $request->name,
+            'name' => $fullname,
             'email' => $request->email,
             'role' => $request->string('role')->toString(),
             'status' => 'active',
             'password' => Hash::make($request->password),
         ]);
+        $parts = explode(' ', trim($fullname));
+        $firstname = $parts[0];
+        $lastname = $parts[sizeof($parts) - 1];
+        ApplicantProfile::create([
+            'user_id' => $user->id,
+            'first_name' => $firstname,
+            'last_name' => $lastname,
+        ]);
+
+
 
         event(new Registered($user));
 

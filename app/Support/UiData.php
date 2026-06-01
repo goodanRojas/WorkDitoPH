@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\ApplicantCertification;
+use App\Models\CompanyReview;
 use App\Models\EmployerProfile;
 use App\Models\JobApplication;
 use App\Models\JobPost;
@@ -35,6 +36,8 @@ class UiData
             'id' => $job->id,
             'title' => $job->title,
             'company' => $job->employer?->company_name ?? 'Employer',
+            'companyId' => $job->employer_id,
+            'companyReviewsUrl' => $job->employer_id ? '/companies/'.$job->employer_id.'/reviews' : null,
             'companyDescription' => $job->employer?->company_description,
             'municipality' => $job->municipality,
             'province' => $job->province,
@@ -89,6 +92,9 @@ class UiData
             'canWithdraw' => $canWithdraw,
             'detailsUrl' => '/applicant/applications/'.$application->id,
             'withdrawUrl' => $canWithdraw ? '/applicant/applications/'.$application->id.'/withdraw' : null,
+            'reviewStatus' => $application->review ? 'Reviewed' : 'Not reviewed',
+            'reviewStoreUrl' => '/applicant/applications/'.$application->id.'/reviews',
+            'review' => $application->review ? self::companyReview($application->review) : null,
         ];
     }
 
@@ -131,6 +137,70 @@ class UiData
             'businessType' => $employer->business_type,
             'companyAddress' => $employer->company_address,
             'companyLogo' => $employer->company_logo,
+            'reviewsUrl' => '/companies/'.$employer->id.'/reviews',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function companyReview(CompanyReview $review, bool $admin = false): array
+    {
+        $firstName = trim((string) ($review->applicant?->first_name ?? ''));
+        $lastInitial = $review->applicant?->last_name ? Str::substr($review->applicant->last_name, 0, 1).'.' : '';
+        $displayName = trim($firstName.' '.$lastInitial) ?: 'Anonymous applicant';
+
+        $data = [
+            'id' => $review->id,
+            'rating' => $review->rating,
+            'comment' => $review->comment,
+            'applicantName' => $displayName,
+            'companyName' => $review->employer?->company_name,
+            'companyId' => $review->employer_id,
+            'jobTitle' => $review->job?->title,
+            'jobId' => $review->job_id,
+            'applicationId' => $review->application_id,
+            'isHidden' => $review->is_hidden,
+            'createdAt' => $review->created_at?->format('M d, Y'),
+            'createdAtHuman' => $review->created_at?->diffForHumans(),
+        ];
+
+        if ($admin) {
+            $data['applicantFullName'] = trim(($review->applicant?->first_name ?? '').' '.($review->applicant?->last_name ?? '')) ?: 'Applicant';
+            $data['applicantEmail'] = $review->applicant?->user?->email;
+            $data['statusLabel'] = $review->is_hidden ? 'Hidden' : 'Visible';
+        }
+
+        return $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function companyReviewSummary(EmployerProfile $employer): array
+    {
+        $baseQuery = $employer->reviews()->visible();
+        $total = (clone $baseQuery)->count();
+        $average = $total > 0 ? (float) (clone $baseQuery)->avg('rating') : 0.0;
+        $counts = (clone $baseQuery)
+            ->selectRaw('rating, count(*) as total')
+            ->groupBy('rating')
+            ->pluck('total', 'rating');
+
+        $breakdown = collect([5, 4, 3, 2, 1])
+            ->map(fn (int $rating) => [
+                'rating' => $rating,
+                'count' => (int) ($counts[$rating] ?? 0),
+                'percentage' => $total > 0 ? round(((int) ($counts[$rating] ?? 0) / $total) * 100) : 0,
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'average' => round($average, 1),
+            'averageLabel' => number_format($average, 1),
+            'total' => $total,
+            'breakdown' => $breakdown,
         ];
     }
 

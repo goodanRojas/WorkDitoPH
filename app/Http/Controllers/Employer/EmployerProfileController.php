@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Employer;
 
 use App\Events\EmployerProfileSubmitted;
 use App\Http\Controllers\Controller;
+use App\Models\CompanyReview;
 use App\Http\Requests\Employer\UpdateEmployerProfileRequest;
 use App\Support\EmployerProfileFiles;
+use App\Support\UiData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -18,10 +20,20 @@ class EmployerProfileController extends Controller
     public function edit(): Response
     {
         $profile = request()->user()->employerProfile;
+        $reviews = $profile?->reviews()
+            ->visible()
+            ->with(['applicant.user', 'job'])
+            ->latest()
+            ->paginate(5, ['*'], 'reviews_page')
+            ->withQueryString();
+
+        $reviews?->through(fn (CompanyReview $review) => UiData::companyReview($review));
 
         return Inertia::render('Employer/Profile', [
             'profile' => $profile,
             'companyFiles' => EmployerProfileFiles::data($profile),
+            'reviewSummary' => $profile ? UiData::companyReviewSummary($profile) : null,
+            'reviews' => $reviews,
         ]);
     }
 

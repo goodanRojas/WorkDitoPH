@@ -71,6 +71,11 @@ class JobPost extends Model
         return $this->hasMany(JobApplication::class);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(CompanyReview::class, 'job_id');
+    }
+
     public function savedJobs(): HasMany
     {
         return $this->hasMany(SavedJob::class);

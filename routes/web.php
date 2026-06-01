@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\CompanyReviewController;
 use App\Http\Controllers\Applicant\ApplicantApplicationController;
 use App\Http\Controllers\Applicant\ApplicantDashboardController;
 use App\Http\Controllers\Applicant\ApplicantJobController;
@@ -35,6 +36,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/jobs', [PublicJobController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{jobPost}', [PublicJobController::class, 'show'])->name('jobs.show');
+Route::get('/companies/{employerProfile}/reviews', [CompanyReviewController::class, 'companyReviews'])->name('companies.reviews');
 
 Route::middleware('auth')->get('/dashboard', function () {
     return redirect()->route(AuthRedirector::redirectRouteName(request()->user()));
@@ -50,6 +52,7 @@ Route::middleware(['auth', 'role:applicant', 'profile.completed'])->prefix('appl
     Route::get('/applications', [ApplicantApplicationController::class, 'index'])->name('applications.index');
     Route::get('/applications/{jobApplication}', [ApplicantApplicationController::class, 'show'])->name('applications.show');
     Route::patch('/applications/{jobApplication}/withdraw', [ApplicantApplicationController::class, 'withdraw'])->name('applications.withdraw');
+    Route::post('/applications/{jobApplication}/reviews', [CompanyReviewController::class, 'store'])->name('reviews.store');
     Route::get('/saved-jobs', [SavedJobController::class, 'index'])->name('saved-jobs.index');
     Route::get('/notifications', [ApplicantNotificationController::class, 'index'])->name('notifications');
 });
@@ -117,6 +120,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/subscriptions', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');
     Route::patch('/subscriptions/{employerSubscription}/cancel', [AdminSubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
     Route::patch('/subscription-payments/{subscriptionPayment}/mark-paid', [AdminSubscriptionController::class, 'markPaid'])->name('subscription-payments.mark-paid');
+    Route::get('/reviews', [CompanyReviewController::class, 'index'])->name('reviews.index');
+    Route::patch('/reviews/{companyReview}', [CompanyReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/reviews/{companyReview}', [CompanyReviewController::class, 'destroy'])->name('reviews.destroy');
 });
 
 Route::middleware(['auth', 'role:training_provider', 'profile.completed'])->prefix('training-provider')->name('training-provider.')->group(function () {

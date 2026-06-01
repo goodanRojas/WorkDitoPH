@@ -6,8 +6,9 @@ import Badge from '../../Components/UI/Badge';
 import Button from '../../Components/UI/Button';
 import SalaryRange from '../../Components/UI/SalaryRange';
 import JobTypeBadge from '../../Components/UI/JobTypeBadge';
+import CompanyReviewsPanel from '../../Components/UI/CompanyReviewsPanel';
 
-export default function ApplicantJobDetails({ job }) {
+export default function ApplicantJobDetails({ job, reviewSummary = null, reviews = null, reviewFilters = {} }) {
     const [saved, setSaved] = useState(Boolean(job.saved));
     const [applied, setApplied] = useState(Boolean(job.applied));
     const [saving, setSaving] = useState(false);
@@ -103,6 +104,13 @@ export default function ApplicantJobDetails({ job }) {
                     <Button as="a" href="/applicant/jobs" variant="ghost">Back to Job Search</Button>
                 </div>
             </Card>
+            <CompanyReviewsPanel
+                baseUrl={`/applicant/jobs/${job.id}`}
+                reviewSummary={reviewSummary}
+                reviews={reviews}
+                reviewFilters={reviewFilters}
+                publicReviewsUrl={job.companyReviewsUrl}
+            />
         </ApplicantLayout>
     );
 }

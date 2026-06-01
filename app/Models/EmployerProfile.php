@@ -48,6 +48,11 @@ class EmployerProfile extends Model
         return $this->hasMany(JobPost::class, 'employer_id');
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(CompanyReview::class, 'employer_id');
+    }
+
     public function subscriptions(): HasMany
     {
         return $this->hasMany(EmployerSubscription::class, 'employer_id');

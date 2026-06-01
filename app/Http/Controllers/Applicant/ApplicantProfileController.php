@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Applicant\UpdateApplicantProfileRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -13,6 +14,7 @@ class ApplicantProfileController extends Controller
 {
     public function edit(): Response
     {
+        Log::info(request()->user()->applicantProfile);
         return Inertia::render('Applicant/Profile', [
             'profile' => request()->user()->applicantProfile,
         ]);
@@ -22,7 +24,7 @@ class ApplicantProfileController extends Controller
     {
         $profile = $request->user()->applicantProfile()->firstOrNew();
         $data = $request->validated();
-
+        Log::info($data);
         if ($request->hasFile('resume_file')) {
             if ($profile->resume_file) {
                 Storage::disk('public')->delete($profile->resume_file);

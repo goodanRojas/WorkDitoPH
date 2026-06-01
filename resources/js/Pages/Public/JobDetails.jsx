@@ -3,8 +3,9 @@ import Card from '../../Components/UI/Card';
 import Button from '../../Components/UI/Button';
 import SalaryRange from '../../Components/UI/SalaryRange';
 import Badge from '../../Components/UI/Badge';
+import CompanyReviewsPanel from '../../Components/UI/CompanyReviewsPanel';
 
-export default function JobDetails({ selectedJob }) {
+export default function JobDetails({ selectedJob, reviewSummary = null, reviews = null, reviewFilters = {} }) {
     if (!selectedJob) {
         return (
             <PublicLayout>
@@ -43,6 +44,15 @@ export default function JobDetails({ selectedJob }) {
                         <Button as="a" href="/jobs" variant="secondary">Back to Jobs</Button>
                     </div>
                 </Card>
+                <div className="mt-6">
+                    <CompanyReviewsPanel
+                        baseUrl={`/jobs/${selectedJob.id}`}
+                        reviewSummary={reviewSummary}
+                        reviews={reviews}
+                        reviewFilters={reviewFilters}
+                        publicReviewsUrl={selectedJob.companyReviewsUrl}
+                    />
+                </div>
             </div>
         </PublicLayout>
     );

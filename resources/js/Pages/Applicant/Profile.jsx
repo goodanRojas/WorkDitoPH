@@ -20,7 +20,7 @@ export default function ApplicantProfile({ profile = null }) {
         school_name: profile?.school_name || '',
         course_or_program: profile?.course_or_program || '',
         expected_salary: profile?.expected_salary || '',
-        skills: (profile?.skills || []).join(', '),
+        skills: profile?.skills || [],
         work_experience_summary: profile?.work_experience_summary || '',
         profile_summary: profile?.profile_summary || '',
         availability_status: profile?.availability_status || 'available',
@@ -29,17 +29,13 @@ export default function ApplicantProfile({ profile = null }) {
 
     const submit = (event) => {
         event.preventDefault();
-        transform((current) => ({
-            ...current,
-            skills: current.skills.split(',').map((skill) => skill.trim()).filter(Boolean),
-        }));
+       
         post('/applicant/profile', {
             forceFormData: true,
         });
     };
 
-    const skillBadges = data.skills.split(',').map((skill) => skill.trim()).filter(Boolean);
-
+   
     return (
         <ApplicantLayout current="My Profile" title="My Profile" subtitle="Keep your applicant profile complete and updated">
             <PageHeader title="Profile Setup" description="Update your applicant profile to improve matching and employer trust." />
@@ -57,11 +53,13 @@ export default function ApplicantProfile({ profile = null }) {
                         <FieldGroup label="Education level" hint={errors.education_level}><Input value={data.education_level} onChange={(event) => setData('education_level', event.target.value)} /></FieldGroup>
                         <FieldGroup label="School name" hint={errors.school_name}><Input value={data.school_name} onChange={(event) => setData('school_name', event.target.value)} /></FieldGroup>
                         <FieldGroup label="Course or program" hint={errors.course_or_program}><Input value={data.course_or_program} onChange={(event) => setData('course_or_program', event.target.value)} /></FieldGroup>
-                        <FieldGroup label="Expected salary" hint={errors.expected_salary}><Input value={data.expected_salary} onChange={(event) => setData('expected_salary', event.target.value)} /></FieldGroup>
+                        <FieldGroup label="Expected salary" hint={errors.expected_salary}><Input value={data.expected_salary ? Number(data.expected_salary).toLocaleString() : ''} onChange={(event) => { const rawValue = event.target.value.replace(/,/g, ''); if(/^\d*$/.test(rawValue)){
+                            setData('expected_salary', rawValue);
+                        } }} /></FieldGroup>
                     </div>
                 </FormSection>
                 <FormSection title="Skills">
-                    <SkillTagInput skills={skillBadges} value={data.skills} onChange={(event) => setData('skills', event.target.value)} />
+                    <SkillTagInput skills={data.skills}  onChange={(skills) => setData('skills', skills)} />
                 </FormSection>
                 <FormSection title="Work experience summary">
                     <Textarea value={data.work_experience_summary} onChange={(event) => setData('work_experience_summary', event.target.value)} />

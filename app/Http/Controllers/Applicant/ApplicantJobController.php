@@ -38,7 +38,7 @@ class ApplicantJobController extends Controller
     {
         abort_unless($jobPost->status === 'open' && $jobPost->approved_at !== null, 404);
 
-        return Inertia::render('Applicant/JobDetails', $this->portalDataService->applicantJobDetails(request()->user(), $jobPost));
+        return Inertia::render('Applicant/JobDetails', $this->portalDataService->applicantJobDetails(request()->user(), $jobPost, request()));
     }
 
     public function save(JobPost $jobPost): RedirectResponse

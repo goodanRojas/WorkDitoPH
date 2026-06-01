@@ -7,8 +7,11 @@ import Input from '../../Components/UI/Input';
 import Textarea from '../../Components/UI/Textarea';
 import Button from '../../Components/UI/Button';
 import FilePreviewCard from '../../Components/UI/FilePreviewCard';
+import CompanyRatingSummary from '../../Components/UI/CompanyRatingSummary';
+import ReviewCard from '../../Components/UI/ReviewCard';
+import Pagination from '../../Components/UI/Pagination';
 
-export default function EmployerProfile({ profile = null, companyFiles = {} }) {
+export default function EmployerProfile({ profile = null, companyFiles = {}, reviewSummary = null, reviews = null }) {
     const { data, setData, post, processing, errors } = useForm({
         _method: 'put',
         company_name: profile?.company_name || '',
@@ -33,6 +36,28 @@ export default function EmployerProfile({ profile = null, companyFiles = {} }) {
                 title="Employer Profile Setup"
                 description="Add your company details, logo, and business permit so your account is ready for verification."
             />
+            <Card className="space-y-5 p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h3 className="text-xl font-semibold text-slate-900">Company reputation</h3>
+                        <p className="mt-1 text-sm text-slate-500">Reviews are public and managed by platform moderation.</p>
+                    </div>
+                    {profile?.id && (
+                        <Button as="a" href={`/companies/${profile.id}/reviews`} variant="secondary" size="sm">
+                            Public Reviews
+                        </Button>
+                    )}
+                </div>
+                <CompanyRatingSummary summary={reviewSummary} />
+                <div className="space-y-3">
+                    {reviews?.data?.length > 0 ? reviews.data.map((review) => (
+                        <ReviewCard key={review.id} review={review} />
+                    )) : (
+                        <p className="surface-muted p-4 text-sm text-slate-500">No company reviews yet.</p>
+                    )}
+                </div>
+                <Pagination paginator={reviews} />
+            </Card>
             <form className="space-y-6" onSubmit={submit}>
                 <Card className="grid gap-4 p-6 md:grid-cols-2">
                     <FieldGroup label="Company name" hint={errors.company_name}><Input value={data.company_name} onChange={(event) => setData('company_name', event.target.value)} /></FieldGroup>

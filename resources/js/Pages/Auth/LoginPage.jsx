@@ -7,7 +7,7 @@ import Input from '../../Components/UI/Input';
 import Badge from '../../Components/UI/Badge';
 
 export default function LoginPage({ status, canResetPassword }) {
-    const { data, setData, post, processing } = useForm({
+    const { data, setData, post, errors, processing } = useForm({
         email: '',
         password: '',
         remember: false,
@@ -46,10 +46,14 @@ export default function LoginPage({ status, canResetPassword }) {
                         <label className="space-y-2">
                             <span className="text-sm font-medium text-slate-700">Email</span>
                             <Input type="email" value={data.email} onChange={(event) => setData('email', event.target.value)} />
+                       {errors.email && <p className="text-sm text-rose-600">{errors.email}</p>}
+                       
                         </label>
                         <label className="space-y-2">
                             <span className="text-sm font-medium text-slate-700">Password</span>
                             <Input type="password" value={data.password} onChange={(event) => setData('password', event.target.value)} />
+                         {errors.password && <p className="text-sm text-rose-600">{errors.password}</p>}
+                       
                         </label>
                         <div className="flex items-center justify-between gap-3">
                             <Checkbox

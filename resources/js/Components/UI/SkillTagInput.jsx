@@ -8,7 +8,7 @@ export default function SkillTagInput({
     onChange,
     placeholder = 'Add skills like customer service, bookkeeping, React...',
 }) {
-    const arrayMode = value === undefined;
+    const arrayMode =  Array.isArray(skills);
     const [draft, setDraft] = useState('');
 
     const normalizedSkills = useMemo(() => {

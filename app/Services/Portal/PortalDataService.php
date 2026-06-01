@@ -11,12 +11,14 @@ use App\Models\JobPost;
 use App\Models\Report;
 use App\Models\SubscriptionPayment;
 use App\Models\EmployerSubscription;
+use App\Models\CompanyReview;
 use App\Models\SubscriptionPlan;
 use App\Models\SystemAnnouncement;
 use App\Models\TrainingProgram;
 use App\Models\User;
 use App\Services\JobRecommendationService;
 use App\Services\Subscription\EmployerSubscriptionLimitService;
+use App\Support\CompanyReviewData;
 use App\Support\UiData;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -121,11 +123,27 @@ class PortalDataService
         $profile = $user->applicantProfile()->with(['certifications', 'savedJobs', 'jobApplications.jobPost.employer', 'jobApplications.jobPost.jobCategory'])->firstOrFail();
         $recommendedJobs = $this->recommendedJobs($profile);
         $recentApplications = $profile->jobApplications()
-            ->with(['jobPost.employer', 'applicant.certifications'])
+            ->with(['jobPost.employer', 'applicant.certifications', 'review.applicant', 'review.employer', 'review.job'])
             ->latest('applied_at')
             ->take(4)
             ->get()
             ->map(fn (JobApplication $application) => UiData::application($application))
+            ->values();
+        $hiredReviewApplications = $profile->jobApplications()
+            ->with(['jobPost.employer', 'review.applicant', 'review.employer', 'review.job'])
+            ->where('status', 'hired')
+            ->latest('reviewed_at')
+            ->take(6)
+            ->get()
+            ->map(fn (JobApplication $application) => [
+                'id' => $application->id,
+                'companyName' => $application->jobPost?->employer?->company_name ?? 'Employer',
+                'jobTitle' => $application->jobPost?->title ?? 'Job Post',
+                'hiredAt' => $application->reviewed_at?->format('M d, Y') ?? $application->updated_at?->format('M d, Y'),
+                'reviewStatus' => $application->review ? 'Reviewed' : 'Not reviewed',
+                'reviewStoreUrl' => '/applicant/applications/'.$application->id.'/reviews',
+                'review' => $application->review ? UiData::companyReview($application->review) : null,
+            ])
             ->values();
         $statusCounts = $profile->jobApplications()
             ->selectRaw('status, count(*) as total')
@@ -160,6 +178,7 @@ class PortalDataService
             'profileCompletion' => $profile->profileCompletionPercentage(),
             'recommendedJobs' => $recommendedJobs,
             'recentApplications' => $recentApplications,
+            'hiredReviewApplications' => $hiredReviewApplications,
             'savedJobsCount' => $profile->savedJobs()->count(),
             'applicationStats' => [
                 ['label' => 'Submitted', 'value' => $statusCounts['submitted'] ?? 0],
@@ -227,7 +246,7 @@ class PortalDataService
     {
         $status = $request->string('status')->toString();
         $profile = $user->applicantProfile()->firstOrFail();
-        $query = $profile->jobApplications()->with(['jobPost.employer', 'jobPost.jobCategory', 'applicant.certifications', 'applicant.user']);
+        $query = $profile->jobApplications()->with(['jobPost.employer', 'jobPost.jobCategory', 'applicant.certifications', 'applicant.user', 'review.applicant', 'review.employer', 'review.job']);
 
         if ($status) {
             $query->where('status', $status);
@@ -256,7 +275,7 @@ class PortalDataService
         $profile = $user->applicantProfile()->firstOrFail();
         abort_unless((int) $jobApplication->applicant_id === (int) $profile->id, 403);
 
-        $jobApplication->load(['jobPost.employer', 'jobPost.jobCategory', 'applicant.certifications', 'applicant.user']);
+        $jobApplication->load(['jobPost.employer', 'jobPost.jobCategory', 'applicant.certifications', 'applicant.user', 'review.applicant', 'review.employer', 'review.job']);
 
         return [
             'application' => UiData::application($jobApplication),
@@ -291,16 +310,18 @@ class PortalDataService
     /**
      * @return array<string, mixed>
      */
-    public function applicantJobDetails(User $user, JobPost $jobPost): array
+    public function applicantJobDetails(User $user, JobPost $jobPost, Request $request): array
     {
         $profile = $user->applicantProfile()->firstOrFail();
+        $jobPost->load(['employer', 'jobCategory']);
 
         return [
             'job' => UiData::job(
-                $jobPost->load(['employer', 'jobCategory']),
+                $jobPost,
                 $profile->savedJobs()->pluck('job_post_id')->all(),
                 $profile->jobApplications()->pluck('job_post_id')->all(),
             ),
+            ...CompanyReviewData::payload($request, $jobPost->employer, 5),
         ];
     }
 
@@ -331,6 +352,15 @@ class PortalDataService
             ],
             'recentJobPosts' => $recentJobPosts->map(fn (JobPost $jobPost) => UiData::job($jobPost))->values(),
             'recentApplicants' => $recentApplications->map(fn (JobApplication $application) => UiData::application($application))->values(),
+            'reviewSummary' => UiData::companyReviewSummary($profile),
+            'recentReviews' => $profile->reviews()
+                ->visible()
+                ->with(['applicant.user', 'job'])
+                ->latest()
+                ->take(3)
+                ->get()
+                ->map(fn (CompanyReview $review) => UiData::companyReview($review))
+                ->values(),
             'subscription' => $subscription ? [
                 'name' => $subscription->subscriptionPlan?->name ?? 'No Plan',
                 'status' => UiData::label($subscription->status),
@@ -586,6 +616,7 @@ class PortalDataService
                 ['label' => 'Pending employers', 'value' => EmployerProfile::query()->where('verification_status', 'pending')->count(), 'change' => 'Awaiting verification'],
                 ['label' => 'Job posts', 'value' => JobPost::query()->count(), 'change' => 'All listings'],
                 ['label' => 'Pending jobs', 'value' => JobPost::query()->where('status', 'pending_approval')->count(), 'change' => 'Awaiting approval'],
+                ['label' => 'Reviews', 'value' => CompanyReview::query()->count(), 'change' => 'Company reputation signals'],
                 ['label' => 'Reports', 'value' => Report::query()->count(), 'change' => 'Moderation workload'],
             ],
             'recentUsers' => User::query()->latest()->take(5)->get()->map(fn (User $user) => UiData::user($user))->values(),

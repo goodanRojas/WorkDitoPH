@@ -6,6 +6,7 @@ import {
     LayoutDashboard,
     LogOut,
     Settings,
+    Star,
     Users,
 } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
@@ -20,6 +21,7 @@ const items = [
     { label: 'Job Posts', icon: FileSearch2, href: '/admin/job-posts/pending', match: ['admin.job-posts'] },
     { label: 'Verifications', icon: FileCheck2, href: '/admin/employers/verifications', match: ['admin.verifications', 'admin.employers.verifications'] },
     { label: 'Subscriptions', icon: CreditCard, href: '/admin/subscriptions', match: ['admin.subscriptions', 'admin.subscription-payments'] },
+    { label: 'Reviews', icon: Star, href: '/admin/reviews', match: ['admin.reviews'] },
     { label: 'Notifications', icon: Bell, href: '/admin/notifications', match: ['admin.notifications'] },
     { label: 'Settings', icon: Settings, href: '/admin/settings', match: ['admin.settings'] },
 ];

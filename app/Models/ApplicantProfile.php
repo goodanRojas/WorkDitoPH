@@ -59,6 +59,11 @@ class ApplicantProfile extends Model
         return $this->hasMany(JobApplication::class, 'applicant_id');
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(CompanyReview::class, 'applicant_id');
+    }
+
     public function certifications(): HasMany
     {
         return $this->hasMany(ApplicantCertification::class, 'applicant_id');

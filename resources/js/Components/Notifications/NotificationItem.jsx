@@ -1,10 +1,10 @@
-import { Bell, BriefcaseBusiness, Building2, CheckCircle2, CreditCard, ShieldCheck } from 'lucide-react';
+import { Bell, BriefcaseBusiness, Building2, CheckCircle2, CreditCard, ShieldCheck, Star } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 const icons = {
     application: BriefcaseBusiness,
     job_post_review: BriefcaseBusiness,
-    review: Bell,
+    review: Star,
     approval: CheckCircle2,
     verification: ShieldCheck,
     billing: CreditCard,

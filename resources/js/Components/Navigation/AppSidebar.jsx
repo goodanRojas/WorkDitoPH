@@ -7,9 +7,11 @@ export default function AppSidebar({ items = [], current = '', footer = null }) 
     const { currentRouteName } = usePage().props;
 
     return (
-        <aside className="hidden w-72 flex-col border-r border-slate-200 bg-white/80 px-5 py-6 backdrop-blur xl:flex">
-            <BrandLogo />
-            <div className="mt-8 flex flex-1 flex-col">
+        <aside className="hidden xl:flex sticky top-0 h-screen w-72 flex-col border-r bg-white">
+          <div className='flex items-center justify-center pt-4'>
+              <BrandLogo />
+          </div>
+            <div className="flex h-full flex-col p-6">
                 <div className="space-y-2">
                 {items.map((item) => {
                     const isActive = isNavigationItemActive(item, currentRouteName, current);
